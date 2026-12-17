@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>โปรแกรมบวกเลข (x + y)</title>
+  <style>
+    body { font-family: sans-serif; margin: 24px; }
+    input { width: 160px; padding: 3px 6px; }
+    button { padding: 3px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h3>โปรแกรมบวกเลข (x + y)</h3>
+
+  <input type="number" id="x" value="10">
+  <span>+</span>
+  <input type="number" id="y" value="5">
+  <button type="button" id="calcBtn">คำนวณ</button>
+
+  <p>ผลลัพธ์: <strong id="output">10 + 5 = 15</strong></p>
+
+  <script>
+    const inputX = document.getElementById("x");
+    const inputY = document.getElementById("y");
+    const output = document.getElementById("output");
+
+    document.getElementById("calcBtn").addEventListener("click", () => {
+      const x = Number(inputX.value);
+      const y = Number(inputY.value);
+      output.textContent = `${x} + ${y} = ${x + y}`;
+    });
+  </script>
+</body>
+</html>
