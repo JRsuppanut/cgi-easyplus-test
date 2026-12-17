@@ -6,30 +6,60 @@
   <title>โปรแกรมบวกเลข (x + y)</title>
   <style>
     body { font-family: sans-serif; margin: 24px; }
-    input { width: 160px; padding: 3px 6px; }
+    input { width: 160px; padding: 3px 6px; border: 2px solid #ccc; }
+    input.invalid { border-color: red; }
     button { padding: 3px 10px; cursor: pointer; }
+    .error { color: red; font-size: 0.9rem; min-height: 1.2em; }
   </style>
 </head>
 <body>
   <h3>โปรแกรมบวกเลข (x + y)</h3>
 
-  <input type="number" id="x" value="10">
+  <input type="text" id="x" value="10" autocomplete="off">
   <span>+</span>
-  <input type="number" id="y" value="5">
+  <input type="text" id="y" value="5" autocomplete="off">
   <button type="button" id="calcBtn">คำนวณ</button>
 
-  <p>ผลลัพธ์: <strong id="output">10 + 5 = 15</strong></p>
+  <p id="errorMsg" class="error"></p>
+  <p>ผลลัพธ์ (Client): <strong id="clientOut">10 + 5 = 15</strong></p>
+  <p>ผลลัพธ์ (Server): <strong id="serverOut">-</strong></p>
 
   <script>
     const inputX = document.getElementById("x");
     const inputY = document.getElementById("y");
-    const output = document.getElementById("output");
+    const calcBtn = document.getElementById("calcBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const clientOut = document.getElementById("clientOut");
+    const serverOut = document.getElementById("serverOut");
 
-    document.getElementById("calcBtn").addEventListener("click", () => {
-      const x = Number(inputX.value);
-      const y = Number(inputY.value);
-      output.textContent = `${x} + ${y} = ${x + y}`;
+    const numRegex = /^-?\d+(\.\d+)?$/;
+
+    function validate() {
+      const okX = numRegex.test(inputX.value.trim());
+      const okY = numRegex.test(inputY.value.trim());
+
+      inputX.classList.toggle("invalid", !okX);
+      inputY.classList.toggle("invalid", !okY);
+
+      const allValid = okX && okY;
+      calcBtn.disabled = !allValid;
+      errorMsg.textContent = allValid ? "" : "กรุณากรอกตัวเลขให้ถูกต้องทั้ง x และ y";
+    }
+
+    inputX.addEventListener("input", validate);
+    inputY.addEventListener("input", validate);
+
+    calcBtn.addEventListener("click", async () => {
+      const x = Number(inputX.value.trim());
+      const y = Number(inputY.value.trim());
+      clientOut.textContent = `${x} + ${y} = ${x + y}`;
+
+      serverOut.textContent = "กำลังส่งไป Server...";
+      const res = await fetch(`/cgi-bin/app.py?x=${encodeURIComponent(x)}&y=${encodeURIComponent(y)}`);
+      serverOut.textContent = await res.text();
     });
+
+    validate();
   </script>
 </body>
 </html>
